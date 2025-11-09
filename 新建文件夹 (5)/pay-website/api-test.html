@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付API测试工具</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        .btn {
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .form-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .response-area {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .response-container:hover .copy-btn {
+            opacity: 1;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- 标题部分 -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">支付API测试工具</h1>
+            <p class="text-gray-600">测试微信城市群聊会员支付接口</p>
+        </div>
+
+        <!-- API介绍卡片 -->
+        <div class="bg-white p-6 rounded-lg shadow mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">API接口介绍</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-blue-800">支付请求接口</h3>
+                    <p class="text-sm text-blue-700 mt-2">POST /api-pay.php</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-green-800">订单查询接口</h3>
+                    <p class="text-sm text-green-700 mt-2">GET/POST /api-query.php</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 支付API测试表单 -->
+        <div class="card bg-white p-6 md:p-8 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">支付请求测试</h2>
+            
+            <form id="payForm" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="city" class="block text-sm font-medium text-gray-700 mb-1">城市名称 <span class="text-red-500">*</span></label>
+                        <input type="text" id="city" name="city" value="北京" required
+                            class="form-input w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label for="plan" class="block text-sm font-medium text-gray-700 mb-1">套餐类型</label>
+                        <select id="plan" name="plan"
+                            class="form-input w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="city">城市会员</option>
+                            <option value="region">区域会员</option>
+                            <option value="national">全国会员</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="amount" class="block text-sm font-medium text-gray-700 mb-1">支付金额 <span class="text-red-500">*</span></label>
+                        <input type="number" id="amount" name="amount" value="9.9" min="0.01" step="0.01" required
+                            class="form-input w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label for="type" class="block text-sm font-medium text-gray-700 mb-1">支付方式 <span class="text-red-500">*</span></label>
+                        <select id="type" name="type"
+                            class="form-input w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="wechat">微信支付</option>
+                            <option value="alipay">支付宝</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="order_no" class="block text-sm font-medium text-gray-700 mb-1">订单号（可选，留空自动生成）</label>
+                    <input type="text" id="order_no" name="order_no"
+                        class="form-input w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn bg-blue-600 text-white px-6 py-3 rounded-md font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        发送支付请求
+                    </button>
+                    <button type="button" id="clearPayForm" class="btn bg-gray-200 text-gray-700 px-6 py-3 rounded-md font-medium hover:bg-gray-300 focus:outline-none">
+                        清空
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 查询API测试表单 -->
+        <div class="card bg-white p-6 md:p-8 mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">订单查询测试</h2>
+            
+            <form id="queryForm" class="space-y-6">
+                <div>
+                    <label for="query_order_no" class="block text-sm font-medium text-gray-700 mb-1">订单号 <span class="text-red-500">*</span></label>
+                    <input type="text" id="query_order_no" name="order_no" required
+                        class="form-input w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn bg-green-600 text-white px-6 py-3 rounded-md font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                        查询订单状态
+                    </button>
+                    <button type="button" id="clearQueryForm" class="btn bg-gray-200 text-gray-700 px-6 py-3 rounded-md font-medium hover:bg-gray-300 focus:outline-none">
+                        清空
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 响应结果区域 -->
+        <div class="card bg-white p-6 md:p-8 mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">响应结果</h2>
+                <div class="text-sm text-gray-500" id="responseTime"></div>
+            </div>
+            
+            <div class="relative response-container">
+                <button id="copyBtn" class="copy-btn bg-gray-700 text-white text-xs px-2 py-1 rounded">复制</button>
+                <pre class="response-area p-4 overflow-x-auto min-h-[200px]" id="responseArea">// 响应结果将显示在这里...</pre>
+            </div>
+        </div>
+
+        <!-- 测试用例和说明 -->
+        <div class="card bg-white p-6 md:p-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6">使用说明</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-lg font-medium text-gray-700">API基础URL</h3>
+                    <p class="text-gray-600">http://您的域名/pay-website/</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-medium text-gray-700">支付请求接口</h3>
+                    <ul class="list-disc list-inside text-gray-600 ml-4 space-y-2">
+                        <li>端点: <code class="bg-gray-100 px-1 py-0.5 rounded">/api-pay.php</code></li>
+                        <li>方法: <code class="bg-gray-100 px-1 py-0.5 rounded">POST</code></li>
+                        <li>必填参数: <code>city</code>, <code>amount</code>, <code>type</code></li>
+                        <li>可选参数: <code>plan</code>, <code>order_no</code></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-medium text-gray-700">订单查询接口</h3>
+                    <ul class="list-disc list-inside text-gray-600 ml-4 space-y-2">
+                        <li>端点: <code class="bg-gray-100 px-1 py-0.5 rounded">/api-query.php</code></li>
+                        <li>方法: <code class="bg-gray-100 px-1 py-0.5 rounded">GET</code> 或 <code class="bg-gray-100 px-1 py-0.5 rounded">POST</code></li>
+                        <li>必填参数: <code>order_no</code></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-medium text-gray-700">注意事项</h3>
+                    <ul class="list-disc list-inside text-gray-600 ml-4 space-y-2">
+                        <li>请确保服务器环境支持PHP 5.6+</li>
+                        <li>请确保curl扩展已启用</li>
+                        <li>logs和orders目录需要写入权限</li>
+                        <li>在实际使用前，请确保修改配置文件中的商户信息</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 支付表单提交
+            document.getElementById('payForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitPayRequest();
+            });
+
+            // 查询表单提交
+            document.getElementById('queryForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitQueryRequest();
+            });
+
+            // 清空按钮事件
+            document.getElementById('clearPayForm').addEventListener('click', function() {
+                document.getElementById('payForm').reset();
+            });
+
+            document.getElementById('clearQueryForm').addEventListener('click', function() {
+                document.getElementById('queryForm').reset();
+            });
+
+            // 复制按钮事件
+            document.getElementById('copyBtn').addEventListener('click', function() {
+                const responseText = document.getElementById('responseArea').textContent;
+                navigator.clipboard.writeText(responseText).then(function() {
+                    const originalText = this.textContent;
+                    this.textContent = '已复制!';
+                    this.classList.remove('bg-gray-700');
+                    this.classList.add('bg-green-600');
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                        this.classList.remove('bg-green-600');
+                        this.classList.add('bg-gray-700');
+                    }, 2000);
+                }.bind(this));
+            });
+        });
+
+        // 提交支付请求
+        function submitPayRequest() {
+            const startTime = performance.now();
+            showLoading();
+
+            const formData = {
+                city: document.getElementById('city').value,
+                plan: document.getElementById('plan').value,
+                amount: document.getElementById('amount').value,
+                type: document.getElementById('type').value,
+                order_no: document.getElementById('order_no').value
+            };
+
+            // 如果订单号为空，删除该字段
+            if (!formData.order_no) {
+                delete formData.order_no;
+            }
+
+            axios.post('api-pay.php', formData)
+                .then(function(response) {
+                    const endTime = performance.now();
+                    updateResponseTime(endTime - startTime);
+                    updateResponseArea(JSON.stringify(response.data, null, 2));
+                    
+                    // 如果请求成功，保存订单号到查询表单
+                    if (response.data.code === 200 && response.data.data.order_no) {
+                        document.getElementById('query_order_no').value = response.data.data.order_no;
+                    }
+                })
+                .catch(function(error) {
+                    const endTime = performance.now();
+                    updateResponseTime(endTime - startTime);
+                    
+                    if (error.response) {
+                        updateResponseArea(JSON.stringify(error.response.data, null, 2));
+                    } else if (error.request) {
+                        updateResponseArea('请求错误: 无法连接到服务器');
+                    } else {
+                        updateResponseArea('错误: ' + error.message);
+                    }
+                })
+                .finally(function() {
+                    hideLoading();
+                });
+        }
+
+        // 提交查询请求
+        function submitQueryRequest() {
+            const startTime = performance.now();
+            showLoading();
+
+            const orderNo = document.getElementById('query_order_no').value;
+
+            axios.get('api-query.php?order_no=' + encodeURIComponent(orderNo))
+                .then(function(response) {
+                    const endTime = performance.now();
+                    updateResponseTime(endTime - startTime);
+                    updateResponseArea(JSON.stringify(response.data, null, 2));
+                })
+                .catch(function(error) {
+                    const endTime = performance.now();
+                    updateResponseTime(endTime - startTime);
+                    
+                    if (error.response) {
+                        updateResponseArea(JSON.stringify(error.response.data, null, 2));
+                    } else if (error.request) {
+                        updateResponseArea('请求错误: 无法连接到服务器');
+                    } else {
+                        updateResponseArea('错误: ' + error.message);
+                    }
+                })
+                .finally(function() {
+                    hideLoading();
+                });
+        }
+
+        // 显示加载状态
+        function showLoading() {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.textContent = '正在请求...';
+            responseArea.classList.add('opacity-70');
+        }
+
+        // 隐藏加载状态
+        function hideLoading() {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.classList.remove('opacity-70');
+            responseArea.classList.add('fade-in');
+            setTimeout(() => {
+                responseArea.classList.remove('fade-in');
+            }, 500);
+        }
+
+        // 更新响应结果
+        function updateResponseArea(text) {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.textContent = text;
+        }
+
+        // 更新响应时间
+        function updateResponseTime(time) {
+            document.getElementById('responseTime').textContent = `响应时间: ${time.toFixed(2)}ms`;
+        }
+    </script>
+</body>
+</html>

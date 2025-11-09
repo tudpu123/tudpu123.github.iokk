@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付确认 - 城市群会员</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="new-style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E88E5',
+                        secondary: '#7B61FF',
+                        success: '#4CAF50',
+                        warning: '#FFC107',
+                        danger: '#F44336',
+                        info: '#2196F3',
+                        dark: '#212121',
+                        light: '#F5F5F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    },
+                },
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --color-primary: #1E88E5;
+            --color-secondary: #7B61FF;
+            --color-success: #4CAF50;
+            --color-warning: #FFC107;
+            --color-danger: #F44336;
+            --color-info: #2196F3;
+            --color-dark: #212121;
+            --color-light: #F5F5F5;
+        }
+    </style>
+    <style>
+        /* CSS变量定义 */
+        :root {
+            --color-primary: #165DFF;
+            --color-secondary: #6B7280;
+            --color-success: #10B981;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-info: #3B82F6;
+            --color-dark: #1F2937;
+            --color-light: #F9FAFB;
+        }
+    </style>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            }
+            .btn-primary {
+                background-color: var(--color-primary);
+                color: #fff;
+                font-weight: 500;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                transition: all 0.3s ease;
+            }
+            .btn-primary:hover {
+                background-color: rgba(30, 136, 229, 0.9);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .btn-primary:focus {
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.5), 0 0 0 4px #fff;
+            }
+            .btn-secondary {
+                background-color: var(--color-secondary);
+                color: #fff;
+                font-weight: 500;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                transition: all 0.3s ease;
+            }
+            .btn-secondary:hover {
+                background-color: rgba(123, 97, 255, 0.9);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .btn-secondary:focus {
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(123, 97, 255, 0.5), 0 0 0 4px #fff;
+            }
+            .btn-outline {
+                border: 1px solid #d1d5db;
+                color: #374151;
+                font-weight: 500;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                transition: all 0.3s ease;
+            }
+            .btn-outline:hover {
+                background-color: #f9fafb;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .btn-outline:focus {
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(156, 163, 175, 0.3), 0 0 0 4px #fff;
+            }
+            .btn-disabled {
+                background-color: #d1d5db;
+                color: #9ca3af;
+                font-weight: 500;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                cursor: not-allowed;
+            }
+            .input-primary {
+                border: 1px solid #d1d5db;
+                padding: 0.625rem 1rem;
+                border-radius: 0.375rem;
+                outline: none;
+                transition: all 0.3s ease;
+            }
+            .input-primary:focus {
+                border-color: var(--color-primary);
+                box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.5);
+            }
+            .payment-card {
+                @apply border border-gray-200 rounded-xl p-4 cursor-pointer transition-all duration-300 hover:border-primary/50 hover:bg-primary/5 flex items-center gap-4;
+            }
+            .payment-card-selected {
+                @apply border-primary bg-primary/10;
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-10 max-w-4xl">
+        <div class="bg-white rounded-2xl shadow-card p-8 mb-8 animate-fade-in">
+            <div class="text-center mb-8">
+                <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-dark mb-2">支付确认</h1>
+                <p class="text-gray-600">请确认您的订单信息并选择支付方式</p>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                    <i class="fa fa-file-invoice text-primary"></i> 订单信息
+                </h2>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                        <span class="text-gray-600">选择城市</span>
+                        <span class="font-semibold text-dark" id="summaryCity">--</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                        <span class="text-gray-600">会员套餐</span>
+                        <span class="font-semibold text-dark" id="summaryPlan">--</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                        <span class="text-gray-600">会员期限</span>
+                        <span class="font-semibold text-dark">30天</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                        <span class="text-gray-600">订单金额</span>
+                        <span class="font-bold text-2xl text-primary" id="summaryAmount">¥0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3">
+                        <span class="text-gray-600">订单编号</span>
+                        <span class="font-mono font-semibold text-dark break-all" id="orderNo">生成中...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                    <i class="fa fa-credit-card text-primary"></i> 选择支付方式
+                </h2>
+                <div class="space-y-3">
+                    <div class="payment-card payment-card-selected" data-method="wechat">
+                        <input type="radio" name="payment-method" id="wechat-pay" value="wechat" class="h-5 w-5 text-primary focus:ring-primary" checked>
+                        <img src="https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.png" alt="微信支付" class="h-10">
+                        <span class="font-medium text-dark flex-1">微信支付</span>
+                        <i class="fa fa-check-circle text-primary text-xl"></i>
+                    </div>
+                    <div class="payment-card" data-method="alipay">
+                        <input type="radio" name="payment-method" id="alipay" value="alipay" class="h-5 w-5 text-primary focus:ring-primary">
+                        <img src="https://gw.alipayobjects.com/zos/rmsportal/XuVpGqBFxXplzvLjJBZB.svg" alt="支付宝" class="h-10">
+                        <span class="font-medium text-dark flex-1">支付宝</span>
+                        <i class="fa fa-check-circle text-transparent text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                    <i class="fa fa-file-contract text-primary"></i> 会员服务协议
+                </h2>
+                <div class="bg-gray-50 rounded-lg p-5 max-h-60 overflow-y-auto text-sm text-gray-600 mb-5 space-y-3">
+                    <p>1. 会员开通后，将通过短信发送微信群聊邀请，请保持手机畅通</p>
+                    <p>2. 会员有效期为开通之日起30天，到期自动失效</p>
+                    <p>3. 会员权益仅限于指定城市/区域的微信群聊服务</p>
+                    <p>4. 如有任何问题，请联系客服：400-123-4567</p>
+                    <p>5. 支付成功后，非特殊情况不支持退款</p>
+                    <p>6. 会员需遵守群聊规则，不得发布违法违规内容</p>
+                    <p>7. 我们有权在必要时修改服务条款，并通过网站公告通知用户</p>
+                </div>
+                <div class="flex items-start gap-3 mb-6">
+                    <input type="checkbox" id="agree-terms" class="mt-1 h-5 w-5 text-primary focus:ring-primary rounded" checked>
+                    <label for="agree-terms" class="text-gray-700">
+                        我已阅读并同意<a href="#" target="_blank" class="text-primary hover:underline">《会员服务协议》</a>和<a href="#" target="_blank" class="text-primary hover:underline">《隐私政策》</a>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button id="submitPay" class="btn-primary min-w-[150px]">
+                    确认支付
+                </button>
+                <button id="backToHome" class="btn-outline min-w-[150px]">
+                    返回修改
+                </button>
+            </div>
+        </div>
+        
+        <div class="text-center text-gray-500 text-sm">
+            <p>© 2023 城市群会员服务 | <i class="fa fa-headset mr-1"></i>技术支持: 400-123-4567</p>
+        </div>
+    </div>
+
+    <form id="payForm" action="pay.php" method="post" style="display: none;">
+        <input type="hidden" name="city" id="formCity">
+        <input type="hidden" name="plan" id="formPlan">
+        <input type="hidden" name="amount" id="formAmount">
+        <input type="hidden" name="order_no" id="formOrderNo">
+        <input type="hidden" name="type" id="formPayType" value="wechat">
+    </form>
+
+    <script>
+        // 生成订单号
+        function generateOrderNo() {
+            const date = new Date();
+            const timestamp = date.getTime();
+            const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            return `ORD${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}${timestamp}${random}`;
+        }
+        
+        // 获取URL参数
+        function getUrlParam(name) {
+            const reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)');
+            const r = window.location.search.substr(1).match(reg);
+            if (r != null) return decodeURIComponent(r[2]);
+            return null;
+        }
+        
+        // 从URL中获取参数或使用默认值
+        const city = getUrlParam('city') || '全国';
+        let plan = getUrlParam('plan') || 'city';
+        let amount = getUrlParam('amount') || '88.00';
+        
+        // 转换套餐代码为显示名称
+        const planNames = {
+            'city': '城市会员',
+            'region': '区域会员',
+            'national': '全国会员'
+        };
+        const planDisplayName = planNames[plan] || '城市会员';
+        
+        // 根据套餐设置对应的金额
+        if (!getUrlParam('amount')) {
+            if (plan === 'region') {
+                amount = '168.00';
+            } else if (plan === 'national') {
+                amount = '268.00';
+            } else {
+                amount = '88.00';
+            }
+        }
+        
+        // 初始化页面数据
+        document.getElementById('summaryCity').textContent = city;
+        document.getElementById('summaryPlan').textContent = planDisplayName;
+        document.getElementById('summaryAmount').textContent = `¥${amount}`;
+        const orderNo = generateOrderNo();
+        document.getElementById('orderNo').textContent = orderNo;
+        
+        // 设置表单隐藏字段
+        document.getElementById('formCity').value = city;
+        document.getElementById('formPlan').value = plan;
+        document.getElementById('formAmount').value = amount;
+        document.getElementById('formOrderNo').value = orderNo;
+        document.getElementById('formPayType').value = 'wechat';
+        
+        // 支付方式选择逻辑
+        const paymentMethods = document.querySelectorAll('.payment-card');
+        paymentMethods.forEach(method => {
+            method.addEventListener('click', function() {
+                // 移除所有选中状态
+                paymentMethods.forEach(m => {
+                    m.classList.remove('payment-card-selected');
+                    m.querySelector('.fa-check-circle').classList.add('text-transparent');
+                });
+                
+                // 添加选中状态
+                this.classList.add('payment-card-selected');
+                this.querySelector('.fa-check-circle').classList.remove('text-transparent');
+                this.querySelector('.fa-check-circle').classList.add('text-primary');
+                
+                // 更新单选按钮状态
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // 更新表单值
+                document.getElementById('formPayType').value = this.dataset.method;
+            });
+        });
+        
+        // 协议勾选状态变更
+        const agreeCheckbox = document.getElementById('agree-terms');
+        const submitButton = document.getElementById('submitPay');
+        
+        agreeCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                submitButton.classList.remove('btn-disabled');
+                submitButton.disabled = false;
+            } else {
+                submitButton.classList.add('btn-disabled');
+                submitButton.disabled = true;
+            }
+        });
+        
+        // 确认支付按钮
+        document.getElementById('submitPay').addEventListener('click', function() {
+            if (!agreeCheckbox.checked) {
+                alert('请阅读并同意会员服务协议');
+                return;
+            }
+            
+            // 添加加载状态
+            this.innerHTML = '<i class="fa fa-circle-notch fa-spin mr-2"></i> 处理中...';
+            this.disabled = true;
+            
+            // 提交表单
+            document.getElementById('payForm').submit();
+        });
+        
+        // 返回修改按钮
+        document.getElementById('backToHome').addEventListener('click', function() {
+            if (confirm('确定要返回吗？当前选择的信息将保留。')) {
+                window.location.href = 'index.php';
+            }
+        });
+        
+        // 监听返回按钮，添加用户友好提示
+        window.addEventListener('popstate', function(e) {
+            if (confirm('确定要离开支付确认页面吗？已填写的信息将不会保存。')) {
+                // 用户确认离开
+            } else {
+                // 恢复页面状态
+                history.pushState({}, '', window.location.href);
+            }
+        });
+        
+        // 初始添加历史状态，以便返回按钮能正常工作
+        history.pushState({}, '', window.location.href);
+    </script>
+</body>
+</html>

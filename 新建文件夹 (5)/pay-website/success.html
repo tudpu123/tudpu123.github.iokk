@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付成功 - 城市群会员</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="new-style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E88E5',
+                        secondary: '#7B61FF',
+                        success: '#4CAF50',
+                        warning: '#FFC107',
+                        danger: '#F44336',
+                        info: '#2196F3',
+                        dark: '#212121',
+                        light: '#F5F5F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            /* 添加CSS变量定义 */
+            :root {
+                --color-primary: #1E88E5;
+                --color-secondary: #7B61FF;
+                --color-success: #4CAF50;
+                --color-warning: #FFC107;
+                --color-danger: #F44336;
+                --color-info: #2196F3;
+                --color-dark: #212121;
+                --color-light: #F5F5F5;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            }
+            .btn-primary {
+                background-color: var(--color-primary);
+                color: #ffffff;
+                font-weight: 500;
+                padding-top: 0.75rem;
+                padding-bottom: 0.75rem;
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+                border-radius: 0.5rem;
+                transition: all 0.3s ease;
+            }
+            .btn-primary:hover {
+                background-color: rgba(30, 136, 229, 0.9);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .btn-primary:focus {
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.5), 0 0 0 4px #ffffff;
+            }
+            .btn-secondary {
+                background-color: var(--color-secondary);
+                color: #ffffff;
+                font-weight: 500;
+                padding-top: 0.75rem;
+                padding-bottom: 0.75rem;
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+                border-radius: 0.5rem;
+                transition: all 0.3s ease;
+            }
+            .btn-secondary:hover {
+                background-color: rgba(123, 97, 255, 0.9);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .btn-secondary:focus {
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(123, 97, 255, 0.5), 0 0 0 4px #ffffff;
+            }
+            .btn-outline {
+                border: 1px solid #d1d5db;
+                color: #374151;
+                font-weight: 500;
+                padding-top: 0.75rem;
+                padding-bottom: 0.75rem;
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+                border-radius: 0.5rem;
+                transition: all 0.3s ease;
+            }
+            .btn-outline:hover {
+                background-color: #f9fafb;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .btn-outline:focus {
+                outline: none;
+                box-shadow: 0 0 0 2px rgba(156, 163, 175, 0.3), 0 0 0 4px #ffffff;
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+            .animate-scale-in {
+                animation: scaleIn 0.5s ease-out;
+            }
+            .animate-bounce-in {
+                animation: bounceIn 0.6s ease-out;
+            }
+            .animate-pulse-light {
+                animation: pulseLight 2s infinite;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes scaleIn {
+                from { transform: scale(0.8); opacity: 0; }
+                to { transform: scale(1); opacity: 1; }
+            }
+            @keyframes bounceIn {
+                0% { transform: scale(0.3); opacity: 0; }
+                50% { transform: scale(1.05); opacity: 1; }
+                70% { transform: scale(0.9); }
+                100% { transform: scale(1); }
+            }
+            @keyframes pulseLight {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.7; }
+            }
+            .step-item {
+                @apply relative flex flex-col items-center;
+            }
+            .step-item:not(:last-child)::after {
+                position: absolute;
+                top: 3rem;            /* top-12 对应 3rem */
+                left: 50%;            /* left-1/2 */
+                width: 100%;          /* w-full */
+                height: 0.25rem;      /* h-1 对应 0.25rem */
+                background-color: #e5e7eb; /* bg-gray-200 */
+                z-index: -10;         /* -z-10 */
+                content: '';
+            }
+            .step-number {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 3rem;           /* w-12 */
+                height: 3rem;          /* h-12 */
+                border-radius: 9999px; /* rounded-full */
+                color: #ffffff;        /* text-white */
+                font-weight: 700;      /* font-bold */
+                font-size: 1.125rem; /* text-lg */
+                margin-bottom: 1rem;   /* mb-4 */
+                background-color: #e2e8f0;
+                transition: all 0.3s ease;
+            }
+            .step-number.active {
+                @apply bg-success text-white animate-pulse-light;
+            }
+            .step-number.completed {
+                @apply bg-success text-white;
+            }
+            .step-text {
+                @apply text-center text-sm font-medium text-gray-600 mt-2;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-10 max-w-4xl">
+        <div class="bg-white rounded-2xl shadow-card p-8 mb-8 animate-fade-in">
+            <div class="text-center mb-10">
+                <div class="w-24 h-24 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce-in">
+                    <i class="fa fa-check text-5xl text-success"></i>
+                </div>
+                <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-dark mb-2">支付成功！</h1>
+                <p class="text-gray-600 text-lg mb-4">恭喜您成为城市群会员，您的会员服务已开通</p>
+                <div class="inline-block px-4 py-2 bg-success/10 text-success rounded-full text-sm font-medium">
+                    <i class="fa fa-shield-alt mr-2"></i> 交易已完成，资金安全
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                    <i class="fa fa-file-invoice text-primary"></i> 订单信息
+                </h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                            <span class="text-gray-600">选择城市</span>
+                            <span class="font-semibold text-dark" id="orderCity">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                            <span class="text-gray-600">会员套餐</span>
+                            <span class="font-semibold text-dark" id="orderPlan">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3">
+                            <span class="text-gray-600">支付时间</span>
+                            <span class="font-semibold text-dark" id="payTime">--</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                            <span class="text-gray-600">会员期限</span>
+                            <span class="font-semibold text-dark">30天</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border-b border-gray-50">
+                            <span class="text-gray-600">支付金额</span>
+                            <span class="font-bold text-2xl text-primary" id="orderAmount">¥0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3">
+                            <span class="text-gray-600">订单编号</span>
+                            <span class="font-mono font-semibold text-dark break-all" id="orderNo">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-bold text-dark mb-6 flex items-center gap-2">
+                    <i class="fa fa-road text-primary"></i> 后续步骤
+                </h2>
+                <div class="relative">
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        <div class="step-item">
+                            <div class="step-number active">1</div>
+                            <p class="step-text">等待邀请</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <p class="step-text">添加客服</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <p class="step-text">加入群聊</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-primary p-4 rounded-r-lg">
+                        <div class="flex gap-3 items-start">
+                            <i class="fa fa-info-circle text-primary text-xl mt-1"></i>
+                            <div>
+                                <p class="font-medium text-dark mb-2">温馨提示</p>
+                                <p class="text-gray-600 text-sm">我们会在30分钟内向您发送群聊邀请，请保持手机畅通并留意短信通知。如需加急加入，请联系在线客服。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+                <h2 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                    <i class="fa fa-headset text-primary"></i> 客服联系方式
+                </h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="border border-gray-200 rounded-xl p-5 hover:border-primary/50 transition-all duration-300 flex gap-4 items-center">
+                        <div class="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center text-green-500">
+                            <i class="fab fa-weixin text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-dark mb-1">客服微信</h3>
+                            <p class="text-gray-600" id="serviceWechat">service123</p>
+                            <button class="text-primary text-sm mt-1 hover:underline">
+                                <i class="fa fa-copy mr-1"></i>复制
+                            </button>
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-5 hover:border-primary/50 transition-all duration-300 flex gap-4 items-center">
+                        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center text-blue-500">
+                            <i class="fas fa-phone-alt text-3xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-dark mb-1">客服电话</h3>
+                            <p class="text-gray-600">400-123-4567</p>
+                            <p class="text-xs text-gray-500 mt-1">服务时间：9:00-21:00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button id="viewOrder" class="btn-primary min-w-[150px]">
+                    <i class="fa fa-file-alt mr-2"></i>查看订单
+                </button>
+                <button id="backToHome" class="btn-outline min-w-[150px]">
+                    <i class="fa fa-home mr-2"></i>返回首页
+                </button>
+                <button id="shareToWechat" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-300 min-w-[150px]">
+                    <i class="fab fa-weixin mr-2"></i>分享
+                </button>
+            </div>
+        </div>
+        
+        <div class="text-center text-gray-500 text-sm">
+            <p>© 2023 城市群会员服务 | <i class="fa fa-lock mr-1"></i>安全支付</p>
+        </div>
+    </div>
+
+    <script>
+        // 获取URL参数
+        function getUrlParam(name) {
+            const reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)');
+            const r = window.location.search.substr(1).match(reg);
+            if (r != null) return decodeURIComponent(r[2]);
+            return null;
+        }
+        
+        // 从URL中获取参数或使用默认值
+        const city = getUrlParam('city') || '全国';
+        let plan = getUrlParam('plan') || 'city';
+        let amount = getUrlParam('amount') || '88.00';
+        let orderNo = getUrlParam('order_no') || 'ORD' + Date.now();
+        
+        // 转换套餐代码为显示名称
+        const planNames = {
+            'city': '城市会员',
+            'region': '区域会员',
+            'national': '全国会员'
+        };
+        const planDisplayName = planNames[plan] || '城市会员';
+        
+        // 根据套餐设置对应的金额
+        if (!getUrlParam('amount')) {
+            if (plan === 'region') {
+                amount = '168.00';
+            } else if (plan === 'national') {
+                amount = '268.00';
+            } else {
+                amount = '88.00';
+            }
+        }
+        
+        // 获取当前时间
+        function getCurrentDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+        
+        // 初始化页面数据
+        document.getElementById('orderCity').textContent = city;
+        document.getElementById('orderPlan').textContent = planDisplayName;
+        document.getElementById('orderAmount').textContent = `¥${amount}`;
+        document.getElementById('orderNo').textContent = orderNo;
+        document.getElementById('payTime').textContent = getCurrentDateTime();
+        
+        // 设置不同套餐的客服微信
+        const serviceWechatElement = document.getElementById('serviceWechat');
+        if (plan === 'national') {
+            serviceWechatElement.textContent = 'national_service';
+        } else if (plan === 'region') {
+            serviceWechatElement.textContent = 'region_service';
+        } else {
+            serviceWechatElement.textContent = 'city_service';
+        }
+        
+        // 复制微信按钮
+        const copyButtons = document.querySelectorAll('button:has(.fa-copy)');
+        copyButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const wechat = serviceWechatElement.textContent;
+                navigator.clipboard.writeText(wechat).then(() => {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fa fa-check mr-1"></i>已复制';
+                    this.classList.add('text-success');
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.classList.remove('text-success');
+                    }, 2000);
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                });
+            });
+        });
+        
+        // 查看订单按钮
+        document.getElementById('viewOrder').addEventListener('click', function() {
+            alert('订单详情页面开发中，您的订单号：' + orderNo);
+            // 实际项目中应该跳转到订单详情页面
+            // window.location.href = 'order-detail.php?order_no=' + orderNo;
+        });
+        
+        // 返回首页按钮
+        document.getElementById('backToHome').addEventListener('click', function() {
+            window.location.href = 'index.php';
+        });
+        
+        // 分享按钮
+        document.getElementById('shareToWechat').addEventListener('click', function() {
+            alert('分享功能开发中，感谢您的支持！');
+        });
+        
+        // 步骤进度动画
+        let stepIndex = 0;
+        const steps = document.querySelectorAll('.step-number');
+        
+        function updateSteps() {
+            if (stepIndex < steps.length) {
+                // 标记当前步骤为完成
+                if (stepIndex > 0) {
+                    steps[stepIndex - 1].classList.remove('active');
+                    steps[stepIndex - 1].classList.add('completed');
+                    steps[stepIndex - 1].innerHTML = '<i class="fa fa-check"></i>';
+                }
+                
+                // 高亮当前步骤
+                steps[stepIndex].classList.add('active');
+                
+                // 为演示目的，每3秒更新一步
+                setTimeout(() => {
+                    stepIndex++;
+                    updateSteps();
+                }, 3000);
+            }
+        }
+        
+        // 启动步骤动画
+        setTimeout(updateSteps, 2000);
+        
+        // 页面加载完成后的动画效果
+        window.addEventListener('load', function() {
+            // 添加页面元素的渐入效果
+            document.querySelectorAll('.bg-white.rounded-xl').forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 300 + index * 150);
+            });
+        });
+    </script>
+</body>
+</html>
